@@ -1,0 +1,17 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitize: ["", "address,undefined", "thread"]
+    steps:
+      - uses: actions/checkout@v4
+      # ThreadSanitizer needs less address randomisation than the runner's default.
+      - run: sudo sysctl vm.mmap_rnd_bits=28
+      - run: make SANITIZE=${{ matrix.sanitize }}
+      - run: make test SANITIZE=${{ matrix.sanitize }}
